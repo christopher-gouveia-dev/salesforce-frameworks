@@ -20,6 +20,21 @@ public with sharing class Processing_Queue_Test {
         }), ProcessingDefinition__mdt.class));
     }
 
+    /**
+     * @Description : Running user granted Processing_Runtime, so the tests do not depend on the permissions of the
+     *                deploying user (without field access, DML on ProcessingInstance__c fails: "fields being inaccessible").
+     *                Use it as System.runAs(runtimeUser()) { ... }: runAs also avoids a mixed DML with the assignment.
+     * @Return (User) : The running user, with Processing_Runtime assigned
+     */
+    public static User runtimeUser() {
+        Id userId = UserInfo.getUserId();
+        PermissionSet runtime = [SELECT Id FROM PermissionSet WHERE Name = 'Processing_Runtime' LIMIT 1];
+        if ([SELECT COUNT() FROM PermissionSetAssignment WHERE AssigneeId = :userId AND PermissionSetId = :runtime.Id] == 0) {
+            insert new PermissionSetAssignment(AssigneeId = userId, PermissionSetId = runtime.Id);
+        }
+        return new User(Id = userId);
+    }
+
     public static ProcessingInstance__c newInstance(String definition) {
         return new ProcessingInstance__c(Definition__c = definition, Parameters__c = '{"key":"value"}', Details__c = 'Test');
     }
@@ -30,98 +45,110 @@ public with sharing class Processing_Queue_Test {
 
     @IsTest
     static void testResolvedAndKept() {
-        define('Success', 'Processing_Queue_Test.SuccessHandler', true, null, true, null);
-        ProcessingInstance__c instance = newInstance('Success');
+        System.runAs(runtimeUser()) {
+            define('Success', 'Processing_Queue_Test.SuccessHandler', true, null, true, null);
+            ProcessingInstance__c instance = newInstance('Success');
 
-        Test.startTest();
-        insert instance;
-        Test.stopTest();
+            Test.startTest();
+            insert instance;
+            Test.stopTest();
 
-        ProcessingInstance__c result = read(instance.Id);
-        Assert.areEqual(Processing_Queue.STATUS_RESOLVED, result.Status__c, 'The handler succeeded');
-        Assert.areEqual(1, result.AttemptCount__c, 'First attempt');
-        Assert.isNotNull(result.StartedAt__c, 'Start time recorded');
-        Assert.isNotNull(result.EndedAt__c, 'End time recorded');
-        Assert.isNull(result.Message__c, 'No message on success');
+            ProcessingInstance__c result = read(instance.Id);
+            Assert.areEqual(Processing_Queue.STATUS_RESOLVED, result.Status__c, 'The handler succeeded');
+            Assert.areEqual(1, result.AttemptCount__c, 'First attempt');
+            Assert.isNotNull(result.StartedAt__c, 'Start time recorded');
+            Assert.isNotNull(result.EndedAt__c, 'End time recorded');
+            Assert.isNull(result.Message__c, 'No message on success');
+        }
     }
 
     @IsTest
     static void testResolvedAndDeleted() {
-        define('Success', 'Processing_Queue_Test.SuccessHandler', true, null, false, null);
-        ProcessingInstance__c instance = newInstance('Success');
+        System.runAs(runtimeUser()) {
+            define('Success', 'Processing_Queue_Test.SuccessHandler', true, null, false, null);
+            ProcessingInstance__c instance = newInstance('Success');
 
-        Test.startTest();
-        insert instance;
-        Test.stopTest();
+            Test.startTest();
+            insert instance;
+            Test.stopTest();
 
-        Assert.areEqual(0, [SELECT COUNT() FROM ProcessingInstance__c WHERE Id = :instance.Id], 'KeepSucceeded unchecked: deleted after success');
+            Assert.areEqual(0, [SELECT COUNT() FROM ProcessingInstance__c WHERE Id = :instance.Id], 'KeepSucceeded unchecked: deleted after success');
+        }
     }
 
     @IsTest
     static void testFailedThenRetried() {
-        define('Failure', 'Processing_Queue_Test.FailureHandler', true, 3, true, null);
-        ProcessingInstance__c instance = newInstance('Failure');
+        System.runAs(runtimeUser()) {
+            define('Failure', 'Processing_Queue_Test.FailureHandler', true, 3, true, null);
+            ProcessingInstance__c instance = newInstance('Failure');
 
-        Test.startTest();
-        insert instance;
-        Test.stopTest();
+            Test.startTest();
+            insert instance;
+            Test.stopTest();
 
-        ProcessingInstance__c result = read(instance.Id);
-        Assert.areEqual(Processing_Queue.STATUS_FAILED, result.Status__c, 'The handler threw an exception');
-        Assert.isTrue(result.Message__c.contains('Expected failure'), 'Exception message recorded');
-        Assert.areEqual(1, result.AttemptCount__c, 'First attempt counted');
+            ProcessingInstance__c result = read(instance.Id);
+            Assert.areEqual(Processing_Queue.STATUS_FAILED, result.Status__c, 'The handler threw an exception');
+            Assert.isTrue(result.Message__c.contains('Expected failure'), 'Exception message recorded');
+            Assert.areEqual(1, result.AttemptCount__c, 'First attempt counted');
 
-        // A Failed instance can be retried
-        update new ProcessingInstance__c(Id = instance.Id, Retry__c = true);
-        result = read(instance.Id);
-        Assert.areEqual(Processing_Queue.STATUS_RUNNING, result.Status__c, 'Retry launches the processing again');
-        Assert.isFalse(result.Retry__c, 'Retry is unchecked by the framework');
+            // A Failed instance can be retried
+            update new ProcessingInstance__c(Id = instance.Id, Retry__c = true);
+            result = read(instance.Id);
+            Assert.areEqual(Processing_Queue.STATUS_RUNNING, result.Status__c, 'Retry launches the processing again');
+            Assert.isFalse(result.Retry__c, 'Retry is unchecked by the framework');
+        }
     }
 
     @IsTest
     static void testDefinitionDeactivatedAfterLaunch() {
-        define('Success', 'Processing_Queue_Test.SuccessHandler', true, null, true, null);
-        ProcessingInstance__c instance = newInstance('Success');
+        System.runAs(runtimeUser()) {
+            define('Success', 'Processing_Queue_Test.SuccessHandler', true, null, true, null);
+            ProcessingInstance__c instance = newInstance('Success');
 
-        Test.startTest();
-        insert instance;
-        // Kill switch used while the job is waiting
-        define('Success', 'Processing_Queue_Test.SuccessHandler', false, null, true, null);
-        Test.stopTest();
+            Test.startTest();
+            insert instance;
+            // Kill switch used while the job is waiting
+            define('Success', 'Processing_Queue_Test.SuccessHandler', false, null, true, null);
+            Test.stopTest();
 
-        Assert.areEqual(Processing_Queue.STATUS_IMPOSSIBLE, read(instance.Id).Status__c, 'Each link checks its definition again');
+            Assert.areEqual(Processing_Queue.STATUS_IMPOSSIBLE, read(instance.Id).Status__c, 'Each link checks its definition again');
+        }
     }
 
     @IsTest
     static void testSkippedWhenNotRunning() {
-        ProcessingInstance__c instance = newInstance('Unknown');
-        insert instance;
-        Assert.areEqual(Processing_Queue.STATUS_IMPOSSIBLE, read(instance.Id).Status__c, 'Unknown definition');
+        System.runAs(runtimeUser()) {
+            ProcessingInstance__c instance = newInstance('Unknown');
+            insert instance;
+            Assert.areEqual(Processing_Queue.STATUS_IMPOSSIBLE, read(instance.Id).Status__c, 'Unknown definition');
 
-        Test.startTest();
-        System.enqueueJob(new Processing_Queue(new List<Id>{ instance.Id }));
-        Test.stopTest();
+            Test.startTest();
+            System.enqueueJob(new Processing_Queue(new List<Id>{ instance.Id }));
+            Test.stopTest();
 
-        ProcessingInstance__c result = read(instance.Id);
-        Assert.areEqual(Processing_Queue.STATUS_IMPOSSIBLE, result.Status__c, 'An instance that is not Running is not processed');
-        Assert.isNull(result.AttemptCount__c, 'No attempt counted');
+            ProcessingInstance__c result = read(instance.Id);
+            Assert.areEqual(Processing_Queue.STATUS_IMPOSSIBLE, result.Status__c, 'An instance that is not Running is not processed');
+            Assert.isNull(result.AttemptCount__c, 'No attempt counted');
+        }
     }
 
     @IsTest
     static void testFinalizerUnhandledException() {
-        define('Success', 'Processing_Queue_Test.SuccessHandler', true, null, true, null);
-        List<ProcessingInstance__c> instances = new List<ProcessingInstance__c>{ newInstance('Success'), newInstance('Success') };
-        insert instances;
+        System.runAs(runtimeUser()) {
+            define('Success', 'Processing_Queue_Test.SuccessHandler', true, null, true, null);
+            List<ProcessingInstance__c> instances = new List<ProcessingInstance__c>{ newInstance('Success'), newInstance('Success') };
+            insert instances;
 
-        Test.startTest();
-        new Processing_Queue(new List<Id>{ instances[0].Id, instances[1].Id })
-            .execute(new FakeFinalizerContext(ParentJobResult.UNHANDLED_EXCEPTION, new DmlException('Limit reached')));
-        Test.stopTest();
+            Test.startTest();
+            new Processing_Queue(new List<Id>{ instances[0].Id, instances[1].Id })
+                .execute(new FakeFinalizerContext(ParentJobResult.UNHANDLED_EXCEPTION, new DmlException('Limit reached')));
+            Test.stopTest();
 
-        ProcessingInstance__c result = read(instances[0].Id);
-        Assert.areEqual(Processing_Queue.STATUS_FAILED, result.Status__c, 'Unhandled exception recorded by the Finalizer');
-        Assert.isTrue(result.Message__c.contains('Limit reached'), 'Exception message recorded');
-        Assert.areEqual(1, result.AttemptCount__c, 'Attempt counted by the Finalizer');
+            ProcessingInstance__c result = read(instances[0].Id);
+            Assert.areEqual(Processing_Queue.STATUS_FAILED, result.Status__c, 'Unhandled exception recorded by the Finalizer');
+            Assert.isTrue(result.Message__c.contains('Limit reached'), 'Exception message recorded');
+            Assert.areEqual(1, result.AttemptCount__c, 'Attempt counted by the Finalizer');
+        }
     }
 
     // Test handlers, referenced by name in the in-memory definitions
