@@ -86,14 +86,21 @@ private class ProcessingInstance_TriggerHandler_Test {
             Database.SaveResult refused = Database.update(new ProcessingInstance__c(Id = instance.Id, Retry__c = true), false);
             Assert.isFalse(refused.isSuccess(), 'Retry refused beyond MaxAttempts');
 
-            // Under the maximum: retry launched
+            // Under the maximum: retry launched. startTest/stopTest so that the job runs inside System.runAs
+            // (a job left in the queue runs at the end of the test method, without Processing_Runtime)
             update new ProcessingInstance__c(Id = instance.Id, AttemptCount__c = 1);
+            Test.startTest();
             update new ProcessingInstance__c(Id = instance.Id, Retry__c = true);
-            Assert.areEqual(Processing_Queue.STATUS_RUNNING, [SELECT Status__c FROM ProcessingInstance__c WHERE Id = :instance.Id].Status__c, 'Retry launched');
+            ProcessingInstance__c retried = [SELECT Status__c, Retry__c FROM ProcessingInstance__c WHERE Id = :instance.Id];
+            Assert.areEqual(Processing_Queue.STATUS_RUNNING, retried.Status__c, 'Retry launched');
+            Assert.isFalse(retried.Retry__c, 'Retry is unchecked by the framework');
 
             // Retry while Running: validation rule, unless bypassed
             Database.SaveResult whileRunning = Database.update(new ProcessingInstance__c(Id = instance.Id, Retry__c = true), false);
             Assert.areEqual(FeatureManagement.checkPermission('BypassValidationRules'), whileRunning.isSuccess(), 'PINS001_RetryWhileRunning');
+            Test.stopTest();
+
+            Assert.areEqual(Processing_Queue.STATUS_RESOLVED, [SELECT Status__c FROM ProcessingInstance__c WHERE Id = :instance.Id].Status__c, 'Retried processing resolved');
         }
     }
 

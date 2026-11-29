@@ -77,7 +77,9 @@ public with sharing class Processing_Queue_Test {
     }
 
     @IsTest
-    static void testFailedThenRetried() {
+    static void testFailed() {
+        // The retry is tested in ProcessingInstance_TriggerHandler_Test.testRetryRules: a job enqueued after
+        // Test.stopTest() runs at the end of the test method, outside System.runAs, without Processing_Runtime
         System.runAs(runtimeUser()) {
             define('Failure', 'Processing_Queue_Test.FailureHandler', true, 3, true, null);
             ProcessingInstance__c instance = newInstance('Failure');
@@ -90,12 +92,6 @@ public with sharing class Processing_Queue_Test {
             Assert.areEqual(Processing_Queue.STATUS_FAILED, result.Status__c, 'The handler threw an exception');
             Assert.isTrue(result.Message__c.contains('Expected failure'), 'Exception message recorded');
             Assert.areEqual(1, result.AttemptCount__c, 'First attempt counted');
-
-            // A Failed instance can be retried
-            update new ProcessingInstance__c(Id = instance.Id, Retry__c = true);
-            result = read(instance.Id);
-            Assert.areEqual(Processing_Queue.STATUS_RUNNING, result.Status__c, 'Retry launches the processing again');
-            Assert.isFalse(result.Retry__c, 'Retry is unchecked by the framework');
         }
     }
 

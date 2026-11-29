@@ -117,10 +117,7 @@ public with sharing class Processing_Queue implements Queueable, Database.Allows
         if (finalizerContext.getResult() == ParentJobResult.UNHANDLED_EXCEPTION) {
             Exception e = finalizerContext.getException();
             String message = String.format(System.Label.Processing_UnhandledException, new List<Object>{ e?.getMessage() });
-            // No bind variable here: a bind in a Finalizer can fail with "QueryException: Variable does not exist: tmpVar1".
-            // The Id is inlined instead (Id type, escaped: no injection possible)
-            String query = 'SELECT Id, AttemptCount__c FROM ProcessingInstance__c WHERE Id = \'' + String.escapeSingleQuotes(instanceId) + '\' LIMIT 1';
-            for (ProcessingInstance__c instance : (List<ProcessingInstance__c>) Database.query(query)) {
+            for (ProcessingInstance__c instance : [SELECT Id, AttemptCount__c FROM ProcessingInstance__c WHERE Id = :instanceId LIMIT 1]) {
                 instancesToUpdate.add(new ProcessingInstance__c(
                     Id = instance.Id,
                     Status__c = STATUS_FAILED,
