@@ -153,8 +153,9 @@ public with sharing class ProcessingInstance_TriggerHandler extends TriggerHandl
         }
         if (instancesToUpdate.isEmpty()) return;
 
-        // Re-enters this handler: no retry and no new Queued status, so nothing is prepared nor launched again
-        update instancesToUpdate;
+        // Re-enters this handler: no retry and no new Queued status, so nothing is prepared nor launched again.
+        // SYSTEM_MODE (Q37): the launch must not depend on the permissions of the user who created the instances.
+        update as system instancesToUpdate;
         Logger.saveLog();
     }
 

@@ -6,6 +6,9 @@
  * @Commentary : The instance is set to Running when its job is enqueued (trigger or previous link), not when
  *               the job starts: a DML before handler.execute() would forbid its callouts. StartedAt__c holds
  *               the real start time. Logs are saved once per link, after the callouts, for the same reason.
+ *               Explicit SYSTEM_MODE on ProcessingInstance__c (Q37): the outcome must be recorded whatever the
+ *               permissions of the user who launched the processing (API 68.0 applies the user's access otherwise).
+ *               The handlers keep their own access mode.
  */
 public with sharing class Processing_Queue implements Queueable, Database.AllowsCallouts, Finalizer {
     public static final String STATUS_INITIALIZED = 'Initialized';
@@ -49,6 +52,7 @@ public with sharing class Processing_Queue implements Queueable, Database.Allows
             SELECT Id, Name, Definition__c, Parameters__c, Details__c, AttemptCount__c, CorrelationKey__c, IsDemo__c, Status__c
             FROM ProcessingInstance__c
             WHERE Id = :instanceId AND Status__c = :STATUS_RUNNING
+            WITH SYSTEM_MODE
             LIMIT 1
         ];
         if (instances.isEmpty()) {
@@ -88,9 +92,9 @@ public with sharing class Processing_Queue implements Queueable, Database.Allows
         }
 
         if (status == STATUS_RESOLVED && !definition.KeepSucceeded__c) {
-            delete instance;
+            delete as system instance;
         } else {
-            update new ProcessingInstance__c(
+            update as system new ProcessingInstance__c(
                 Id = instance.Id,
                 Status__c = status,
                 Message__c = message?.left(MESSAGE_MAX_LENGTH),
@@ -117,7 +121,7 @@ public with sharing class Processing_Queue implements Queueable, Database.Allows
         if (finalizerContext.getResult() == ParentJobResult.UNHANDLED_EXCEPTION) {
             Exception e = finalizerContext.getException();
             String message = String.format(System.Label.Processing_UnhandledException, new List<Object>{ e?.getMessage() });
-            for (ProcessingInstance__c instance : [SELECT Id, AttemptCount__c FROM ProcessingInstance__c WHERE Id = :instanceId LIMIT 1]) {
+            for (ProcessingInstance__c instance : [SELECT Id, AttemptCount__c FROM ProcessingInstance__c WHERE Id = :instanceId WITH SYSTEM_MODE LIMIT 1]) {
                 instancesToUpdate.add(new ProcessingInstance__c(
                     Id = instance.Id,
                     Status__c = STATUS_FAILED,
@@ -148,7 +152,7 @@ public with sharing class Processing_Queue implements Queueable, Database.Allows
             }
         }
 
-        if (!instancesToUpdate.isEmpty()) update instancesToUpdate;
+        if (!instancesToUpdate.isEmpty()) update as system instancesToUpdate;
         Logger.saveLog();
     }
 

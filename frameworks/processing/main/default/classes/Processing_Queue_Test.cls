@@ -35,6 +35,28 @@ public with sharing class Processing_Queue_Test {
         return new User(Id = userId);
     }
 
+    /**
+     * @Description : New user without any access to ProcessingInstance__c (Minimum Access profile, no permission set),
+     *                to check that the framework does not depend on the permissions of the user who launches it (Q37)
+     * @Return (User) : The inserted user
+     */
+    public static User noAccessUser() {
+        Profile minimumAccess = [SELECT Id FROM Profile WHERE Name = 'Minimum Access - Salesforce' LIMIT 1];
+        User noAccess = new User(
+            ProfileId = minimumAccess.Id,
+            LastName = 'Processing No Access',
+            Alias = 'pnoacc',
+            Email = 'processing.noaccess@example.com',
+            Username = 'processing.noaccess.' + System.currentTimeMillis() + '@example.com',
+            EmailEncodingKey = 'UTF-8',
+            LanguageLocaleKey = 'en_US',
+            LocaleSidKey = 'en_US',
+            TimeZoneSidKey = 'Europe/Paris'
+        );
+        insert noAccess;
+        return noAccess;
+    }
+
     public static ProcessingInstance__c newInstance(String definition) {
         return new ProcessingInstance__c(Definition__c = definition, Parameters__c = '{"key":"value"}', Details__c = 'Test');
     }
@@ -144,6 +166,43 @@ public with sharing class Processing_Queue_Test {
             Assert.areEqual(Processing_Queue.STATUS_FAILED, result.Status__c, 'Unhandled exception recorded by the Finalizer');
             Assert.isTrue(result.Message__c.contains('Limit reached'), 'Exception message recorded');
             Assert.areEqual(1, result.AttemptCount__c, 'Attempt counted by the Finalizer');
+        }
+    }
+
+    @IsTest
+    static void testWithoutRuntimePermission() {
+        // Q37: an instance created in system mode (e.g. by the trigger of another object) on behalf of a user
+        // without Processing_Runtime is still launched, processed and recorded
+        define('Success', 'Processing_Queue_Test.SuccessHandler', true, null, true, null);
+        ProcessingInstance__c instance = newInstance('Success');
+        System.runAs(noAccessUser()) {
+            Test.startTest();
+            insert as system instance;
+            Test.stopTest();
+
+            ProcessingInstance__c result = [SELECT Status__c, AttemptCount__c FROM ProcessingInstance__c WHERE Id = :instance.Id WITH SYSTEM_MODE LIMIT 1];
+            Assert.areEqual(Processing_Queue.STATUS_RESOLVED, result.Status__c, 'Processed without Processing_Runtime');
+            Assert.areEqual(1, result.AttemptCount__c, 'Outcome recorded without Processing_Runtime');
+        }
+    }
+
+    @IsTest
+    static void testFinalizerWithoutRuntimePermission() {
+        // Q37: the Finalizer records an unhandled exception whatever the permissions of the launching user.
+        // Impossible handler: the instance is created without enqueuing a job.
+        define('Impossible', 'Processing_Queue_Test.ImpossibleHandler', true, null, true, null);
+        ProcessingInstance__c instance = newInstance('Impossible');
+        System.runAs(noAccessUser()) {
+            insert as system instance;
+
+            Test.startTest();
+            new Processing_Queue(new List<Id>{ instance.Id })
+                .execute(new FakeFinalizerContext(ParentJobResult.UNHANDLED_EXCEPTION, new DmlException('Limit reached')));
+            Test.stopTest();
+
+            ProcessingInstance__c result = [SELECT Status__c, Message__c FROM ProcessingInstance__c WHERE Id = :instance.Id WITH SYSTEM_MODE LIMIT 1];
+            Assert.areEqual(Processing_Queue.STATUS_FAILED, result.Status__c, 'Failure recorded without Processing_Runtime');
+            Assert.isTrue(result.Message__c.contains('Limit reached'), 'Exception message recorded');
         }
     }
 
