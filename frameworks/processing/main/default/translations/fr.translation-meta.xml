@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Translations xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customLabels>
+        <label>Définition de traitement inconnue ou absente : {0}</label>
+        <name>Processing_UnknownDefinition</name>
+    </customLabels>
+    <customLabels>
+        <label>La définition de traitement {0} est inactive</label>
+        <name>Processing_InactiveDefinition</name>
+    </customLabels>
+    <customLabels>
+        <label>La classe {0} n’existe pas ou n’implémente pas IProcessingHandler</label>
+        <name>Processing_InvalidHandler</name>
+    </customLabels>
+    <customLabels>
+        <label>Paramètres de traitement invalides : {0}</label>
+        <name>Processing_InvalidParameters</name>
+    </customLabels>
+    <customLabels>
+        <label>Une instance de traitement doit être créée au statut Initialisé</label>
+        <name>Processing_InvalidInitialStatus</name>
+    </customLabels>
+    <customLabels>
+        <label>Relance refusée : nombre maximal de tentatives ({0}) atteint</label>
+        <name>Processing_MaxAttemptsReached</name>
+    </customLabels>
+    <customLabels>
+        <label>Limite quotidienne d’Apex asynchrone presque atteinte (seuil {0} %) : relancer plus tard</label>
+        <name>Processing_AsyncQuotaExceeded</name>
+    </customLabels>
+    <customLabels>
+        <label>Impossible de lancer le traitement suivant de la chaîne : {0}</label>
+        <name>Processing_ChainLaunchFailed</name>
+    </customLabels>
+    <customLabels>
+        <label>Exception non gérée : {0}</label>
+        <name>Processing_UnhandledException</name>
+    </customLabels>
+</Translations>

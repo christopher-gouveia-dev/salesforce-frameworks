@@ -1,0 +1,18 @@
+{
+  "packageDirectories": [
+    {
+      "path": "frameworks/trigger",
+      "default": true
+    },
+    {
+      "path": "frameworks/processing"
+    },
+    {
+      "path": "frameworks/webservice"
+    }
+  ],
+  "name": "salesforce-frameworks",
+  "namespace": "",
+  "sfdcLoginUrl": "https://login.salesforce.com",
+  "sourceApiVersion": "68.0"
+}

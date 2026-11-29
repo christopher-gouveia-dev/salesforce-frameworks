@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Translations xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customLabels>
+        <label>Le webservice ne peut pas être lancé : URL ou méthode de la requête manquante</label>
+        <name>Ws_NotReady</name>
+    </customLabels>
+    <customLabels>
+        <label>Exception lors de la génération du DTO : {0}</label>
+        <name>Ws_DtoCreationError</name>
+    </customLabels>
+    <customLabels>
+        <label>DTO invalide : {0}</label>
+        <name>Ws_DtoValidationError</name>
+    </customLabels>
+    <customLabels>
+        <label>Exception lors de l’envoi de la requête : {0}</label>
+        <name>Ws_CalloutError</name>
+    </customLabels>
+    <customLabels>
+        <label>Statut HTTP inattendu {0} ({1}). Corps de la réponse : {2}</label>
+        <name>Ws_UnexpectedStatus</name>
+    </customLabels>
+    <customLabels>
+        <label>Non autorisé : vérifier les identifiants</label>
+        <name>Ws_Status401</name>
+    </customLabels>
+    <customLabels>
+        <label>Interdit : URL expirée ou droits insuffisants</label>
+        <name>Ws_Status403</name>
+    </customLabels>
+    <customLabels>
+        <label>Ressource introuvable</label>
+        <name>Ws_Status404</name>
+    </customLabels>
+    <customLabels>
+        <label>Erreur interne du serveur</label>
+        <name>Ws_Status500</name>
+    </customLabels>
+</Translations>

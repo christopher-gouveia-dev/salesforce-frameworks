@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels>
+        <fullName>Ws_NotReady</fullName>
+        <categories>Webservice</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Ws_NotReady</shortDescription>
+        <value>Webservice cannot run: request URL or method is missing</value>
+    </labels>
+    <labels>
+        <fullName>Ws_DtoCreationError</fullName>
+        <categories>Webservice</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Ws_DtoCreationError</shortDescription>
+        <value>Exception while generating the DTO: {0}</value>
+    </labels>
+    <labels>
+        <fullName>Ws_DtoValidationError</fullName>
+        <categories>Webservice</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Ws_DtoValidationError</shortDescription>
+        <value>Invalid DTO: {0}</value>
+    </labels>
+    <labels>
+        <fullName>Ws_CalloutError</fullName>
+        <categories>Webservice</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Ws_CalloutError</shortDescription>
+        <value>Exception while sending the request: {0}</value>
+    </labels>
+    <labels>
+        <fullName>Ws_UnexpectedStatus</fullName>
+        <categories>Webservice</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Ws_UnexpectedStatus</shortDescription>
+        <value>Unexpected HTTP status {0} ({1}). Response body: {2}</value>
+    </labels>
+    <labels>
+        <fullName>Ws_Status401</fullName>
+        <categories>Webservice</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Ws_Status401</shortDescription>
+        <value>Unauthorized: check the credentials</value>
+    </labels>
+    <labels>
+        <fullName>Ws_Status403</fullName>
+        <categories>Webservice</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Ws_Status403</shortDescription>
+        <value>Forbidden: expired URL or insufficient permission</value>
+    </labels>
+    <labels>
+        <fullName>Ws_Status404</fullName>
+        <categories>Webservice</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Ws_Status404</shortDescription>
+        <value>Not found</value>
+    </labels>
+    <labels>
+        <fullName>Ws_Status500</fullName>
+        <categories>Webservice</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Ws_Status500</shortDescription>
+        <value>Internal server error</value>
+    </labels>
+</CustomLabels>

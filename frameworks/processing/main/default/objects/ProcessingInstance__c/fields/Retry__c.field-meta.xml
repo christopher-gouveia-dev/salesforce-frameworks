@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Retry__c</fullName>
+    <description>Check to launch the processing again; unchecked by the framework.</description>
+    <inlineHelpText>Check to retry a Failed or Impossible processing.</inlineHelpText>
+    <label>Retry</label>
+    <defaultValue>false</defaultValue>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

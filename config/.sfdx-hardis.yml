@@ -1,0 +1,31 @@
+# sfdx-hardis configuration (keys checked against sfdx-hardis 8.27.0). No secret in this file.
+# Single major branch: main -> demo org. Authentication: GitHub secret SFDX_AUTH_URL_MAIN (see README).
+
+developmentBranch: main
+availableTargetBranches:
+  - main
+
+# Full deployment of manifest/package.xml on every run (small repository: no delta)
+useDeltaDeployment: false
+
+# Only the test classes of this repository run (the demo org has its own unrelated classes)
+testLevel: RunRepositoryTests
+
+# Nebula Logger (unlocked, no namespace) is required by the processing and webservice frameworks.
+# sfdx-hardis installs it on the target org before deploying, also during Pull Request checks.
+installedPackages:
+  - SubscriberPackageId: 0335Y000000BMNuQAO
+    SubscriberPackageName: Nebula Logger - Unlocked Package
+    SubscriberPackageVersionId: 04tg7000000IzRdAAK
+    SubscriberPackageVersionNumber: 4.19.5
+    SecurityType: AdminsOnly
+    installDuringDeployments: true
+    installOnScratchOrgs: true
+installPackagesDuringCheckDeploy: true
+
+# Source cleaning on "sf hardis:work:save"
+autoCleanTypes:
+  - destructivechanges
+  - emptyItems
+  - flowPositions
+  - sensitiveMetadatas

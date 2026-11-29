@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PINS001_RetryWhileRunning</fullName>
+    <active>true</active>
+    <description>A processing cannot be retried while it is queued or running.</description>
+    <errorConditionFormula>AND(
+    NOT($Permission.BypassValidationRules),
+    Retry__c,
+    ISCHANGED(Retry__c),
+    OR(ISPICKVAL(PRIORVALUE(Status__c), "Queued"), ISPICKVAL(PRIORVALUE(Status__c), "Running"))
+)</errorConditionFormula>
+    <errorDisplayField>Retry__c</errorDisplayField>
+    <errorMessage>A processing cannot be retried while it is queued or running.</errorMessage>
+</ValidationRule>

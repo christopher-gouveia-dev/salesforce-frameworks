@@ -1,0 +1,17 @@
+# Salesforce CLI cache
+**/.sf/
+.sfdx/
+.localdevserver/
+
+# sfdx-hardis: personal config and generated reports
+config/user/
+hardis-report/
+
+# Logs and dependencies
+logs/
+*.log
+**/node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db

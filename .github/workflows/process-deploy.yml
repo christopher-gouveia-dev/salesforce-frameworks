@@ -1,0 +1,61 @@
+---
+# Adapted from the sfdx-hardis 8.27.0 default template:
+#   https://github.com/hardisgroupcom/sfdx-hardis/blob/main/defaults/ci/.github/workflows/process-deploy.yml
+# Changes: single major branch (main); authentication by SFDX_AUTH_URL_MAIN instead of a JWT connected app;
+# notification / ticketing variables removed (not used here); manual trigger (workflow_dispatch) added.
+# To upgrade it, compare it with the latest template and keep the changes listed above.
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+name: Process Deployment (sfdx-hardis)
+permissions: read-all
+# Deployments of the same branch run one after the other; a new merge never cancels the running one
+concurrency:
+  group: ${{ github.ref }}-${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  process_deployment:
+    name: Process Deployment to Major Org
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ fromJSON(vars.CI_JOB_TIMEOUT_MINUTES || '150') }}
+    container: ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:latest
+    permissions:
+      pull-requests: write # Allows sfdx-hardis to post deployment status comments on the Pull Request
+      issues: write
+      contents: read
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: true
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+      - name: Set env.BRANCH
+        run: echo "BRANCH=$(echo "$GITHUB_REF" | cut -d'/' -f 3)" >> "$GITHUB_ENV"
+      - name: Login & Process Deployment
+        env:
+          SFDX_AUTH_URL_MAIN: ${{ secrets.SFDX_AUTH_URL_MAIN }}
+          SFDX_DEPLOY_WAIT_MINUTES: ${{ vars.SFDX_DEPLOY_WAIT_MINUTES || '120' }}
+          SFDX_TEST_WAIT_MINUTES: ${{ vars.SFDX_TEST_WAIT_MINUTES || '120' }}
+          CI_COMMIT_REF_NAME: ${{ env.BRANCH }}
+          ORG_ALIAS: ${{ env.BRANCH }}
+          CONFIG_BRANCH: ${{ env.BRANCH }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FORCE_COLOR: "1"
+        run: |
+          echo "Process SFDX deployment using Hardis against \"$CONFIG_BRANCH\""
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          sf hardis:auth:login
+          sf hardis:project:deploy:smart
+
+      - name: Archive sfdx-hardis reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sfdx-hardis reports
+          path: hardis-report

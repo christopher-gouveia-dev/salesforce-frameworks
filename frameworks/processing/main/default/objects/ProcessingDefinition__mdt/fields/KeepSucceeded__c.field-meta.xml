@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>KeepSucceeded__c</fullName>
+    <description>Keep Resolved instances; unchecked = deleted after success.</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Keep Succeeded</label>
+    <defaultValue>true</defaultValue>
+    <type>Checkbox</type>
+</CustomField>

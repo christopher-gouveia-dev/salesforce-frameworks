@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help>Cocher pour relancer un traitement Échoué ou Impossible.</help>
+    <label>Relancer</label>
+    <name>Retry__c</name>
+</CustomFieldTranslation>

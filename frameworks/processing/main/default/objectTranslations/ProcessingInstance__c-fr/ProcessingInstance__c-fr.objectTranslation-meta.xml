@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObjectTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <caseValues>
+        <plural>false</plural>
+        <value>Instance de traitement</value>
+    </caseValues>
+    <caseValues>
+        <plural>true</plural>
+        <value>Instances de traitement</value>
+    </caseValues>
+    <gender>Feminine</gender>
+    <layouts>
+        <layout>Processing Instance Layout</layout>
+        <sections>
+            <label>Exécution</label>
+            <section>Execution</section>
+        </sections>
+        <sections>
+            <label>Résultat</label>
+            <section>Result</section>
+        </sections>
+    </layouts>
+    <nameFieldLabel>Numéro d’instance de traitement</nameFieldLabel>
+    <startsWith>Vowel</startsWith>
+    <validationRules>
+        <errorMessage>Un traitement ne peut pas être relancé tant qu’il est en file ou en cours.</errorMessage>
+        <name>PINS001_RetryWhileRunning</name>
+    </validationRules>
+</CustomObjectTranslation>

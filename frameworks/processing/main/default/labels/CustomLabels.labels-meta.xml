@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels>
+        <fullName>Processing_UnknownDefinition</fullName>
+        <categories>Processing</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Processing_UnknownDefinition</shortDescription>
+        <value>Unknown or missing processing definition: {0}</value>
+    </labels>
+    <labels>
+        <fullName>Processing_InactiveDefinition</fullName>
+        <categories>Processing</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Processing_InactiveDefinition</shortDescription>
+        <value>Processing definition {0} is inactive</value>
+    </labels>
+    <labels>
+        <fullName>Processing_InvalidHandler</fullName>
+        <categories>Processing</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Processing_InvalidHandler</shortDescription>
+        <value>Handler class {0} does not exist or does not implement IProcessingHandler</value>
+    </labels>
+    <labels>
+        <fullName>Processing_InvalidParameters</fullName>
+        <categories>Processing</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Processing_InvalidParameters</shortDescription>
+        <value>Invalid processing parameters: {0}</value>
+    </labels>
+    <labels>
+        <fullName>Processing_InvalidInitialStatus</fullName>
+        <categories>Processing</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Processing_InvalidInitialStatus</shortDescription>
+        <value>A processing instance must be created with the status Initialized</value>
+    </labels>
+    <labels>
+        <fullName>Processing_MaxAttemptsReached</fullName>
+        <categories>Processing</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Processing_MaxAttemptsReached</shortDescription>
+        <value>Retry refused: maximum number of attempts ({0}) reached</value>
+    </labels>
+    <labels>
+        <fullName>Processing_AsyncQuotaExceeded</fullName>
+        <categories>Processing</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Processing_AsyncQuotaExceeded</shortDescription>
+        <value>Daily asynchronous Apex limit almost reached (threshold {0} %): retry later</value>
+    </labels>
+    <labels>
+        <fullName>Processing_ChainLaunchFailed</fullName>
+        <categories>Processing</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Processing_ChainLaunchFailed</shortDescription>
+        <value>Unable to launch the next processing of the chain: {0}</value>
+    </labels>
+    <labels>
+        <fullName>Processing_UnhandledException</fullName>
+        <categories>Processing</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Processing_UnhandledException</shortDescription>
+        <value>Unhandled exception: {0}</value>
+    </labels>
+</CustomLabels>

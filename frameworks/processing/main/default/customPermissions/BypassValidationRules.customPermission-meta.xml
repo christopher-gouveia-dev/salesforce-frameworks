@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Bypasses the validation rules of the frameworks (data fixes, migrations).</description>
+    <isLicensed>false</isLicensed>
+    <label>Bypass Validation Rules</label>
+</CustomPermission>
